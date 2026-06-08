@@ -1,0 +1,27 @@
+[package]
+name = "lab-runner"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Scenario, rendering, dataset, validation, and doctor orchestration."
+
+[features]
+default = []
+rocm = ["sim-render-rocm/rocm"]
+
+[dependencies]
+lab-project.workspace = true
+lab-report.workspace = true
+lab-scenarios.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sim-core.workspace = true
+sim-datasets.workspace = true
+sim-render-rocm.workspace = true
+sim-sensors.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

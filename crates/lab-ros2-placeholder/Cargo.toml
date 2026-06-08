@@ -1,0 +1,11 @@
+[package]
+name = "lab-ros2-placeholder"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Future ROS2 bridge planning placeholder for rocm-oxide-robotics-lab."
+
+[dependencies]
+serde.workspace = true

@@ -1,0 +1,47 @@
+{
+  "name": "basic_robotics_lab_project",
+  "description": "Minimal project for the first robotics lab shell.",
+  "sim_workspace": "../../ROCm-Oxide-Sim",
+  "output_root": "../../target/robotics_lab",
+  "scenarios": [
+    {
+      "kind": "built_in",
+      "alias": "basic_sensor_rig"
+    },
+    {
+      "kind": "built_in",
+      "alias": "randomized_boxes_rig"
+    }
+  ],
+  "dataset_jobs": [
+    {
+      "name": "randomized_boxes_dataset",
+      "scenario": {
+        "kind": "built_in",
+        "alias": "randomized_boxes_rig"
+      },
+      "frames": 8,
+      "out": "target/lab_dataset",
+      "overwrite": false
+    }
+  ],
+  "render_jobs": [
+    {
+      "name": "basic_sensor_preview",
+      "scenario": {
+        "kind": "built_in",
+        "alias": "basic_sensor_rig"
+      },
+      "out": "target/lab_render",
+      "overwrite": false
+    }
+  ],
+  "output": {
+    "root": "target/robotics_lab",
+    "overwrite": false
+  },
+  "runtime": {
+    "use_rocm": false,
+    "deterministic_seed": 42
+  }
+}

@@ -1,0 +1,26 @@
+[package]
+name = "robotics_lab"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "CLI workbench shell for ROCm-Oxide robotics simulation."
+
+[features]
+default = []
+rocm = ["lab-runner/rocm"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+lab-ros2-placeholder.workspace = true
+lab-project.workspace = true
+lab-report.workspace = true
+lab-runner.workspace = true
+lab-scenarios.workspace = true
+lab-ui-placeholder.workspace = true
+sim-datasets.workspace = true
+
+[dev-dependencies]
+clap.workspace = true
