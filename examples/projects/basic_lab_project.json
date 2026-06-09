@@ -1,8 +1,8 @@
 {
   "name": "basic_robotics_lab_project",
   "description": "Minimal project for the first robotics lab shell.",
-  "sim_workspace": "../../ROCm-Oxide-Sim",
-  "output_root": "../../target/robotics_lab",
+  "sim_workspace": "../../../ROCm-Oxide-Sim",
+  "output_root": "../../target/lab_runs",
   "scenarios": [
     {
       "kind": "built_in",
@@ -13,35 +13,51 @@
       "alias": "randomized_boxes_rig"
     }
   ],
-  "dataset_jobs": [
+  "jobs": [
     {
-      "name": "randomized_boxes_dataset",
-      "scenario": {
-        "kind": "built_in",
-        "alias": "randomized_boxes_rig"
-      },
-      "frames": 8,
-      "out": "target/lab_dataset",
-      "overwrite": false
-    }
-  ],
-  "render_jobs": [
-    {
-      "name": "basic_sensor_preview",
+      "kind": "render_one",
+      "name": "render_one",
       "scenario": {
         "kind": "built_in",
         "alias": "basic_sensor_rig"
       },
       "out": "target/lab_render",
       "overwrite": false
+    },
+    {
+      "kind": "dataset",
+      "name": "dataset",
+      "scenario": {
+        "kind": "built_in",
+        "alias": "randomized_boxes_rig"
+      },
+      "frames": 4,
+      "out": "target/lab_dataset",
+      "overwrite": false
+    },
+    {
+      "kind": "validate",
+      "name": "validate",
+      "dataset_job": "dataset"
     }
   ],
   "output": {
-    "root": "target/robotics_lab",
+    "root": "../../target/lab_runs",
     "overwrite": false
   },
   "runtime": {
-    "use_rocm": false,
+    "backend": "cpu-preview",
+    "cpu_preview_options": {
+      "deterministic": true
+    },
+    "rocm_options": {
+      "require_device": true
+    },
     "deterministic_seed": 42
+  },
+  "preview": {
+    "default_scenario": "basic_sensor_rig",
+    "default_mode": "rgb",
+    "backend": "rocm"
   }
 }

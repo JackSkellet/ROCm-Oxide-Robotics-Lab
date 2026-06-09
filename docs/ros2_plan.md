@@ -12,3 +12,4 @@ Planned bridge topics include:
 - Reset/control commands
 
 The bridge should consume scenario and sensor metadata from `rocm-oxide-sim` outputs rather than inventing separate frame conventions.
+Robot placeholders add project-level names and robot-mounted sensor poses that can later seed TF frames. The current repository still has no ROS2 dependency, node, publisher, subscriber, or bridge runtime.

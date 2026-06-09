@@ -15,6 +15,7 @@ fn markdown_report_mentions_scenario_backend_outputs_and_placeholders() {
         manifest_path: PathBuf::from("target/robotics_lab/basic_sensor_rig/dataset_manifest.json"),
         frame_count: 2,
         sensor_count: 2,
+        robots: Vec::new(),
     };
     let summary = ScenarioSummary {
         name: "basic_sensor_rig".to_string(),

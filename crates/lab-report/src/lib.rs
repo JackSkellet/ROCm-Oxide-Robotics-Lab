@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sim_core::Transform;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -64,7 +65,91 @@ impl ArtifactSummary {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RobotBodySummary {
+    pub primitive: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub object_id: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub material: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MountedSensorSummary {
+    pub name: String,
+    pub sensor_type: String,
+    pub mount_transform: Transform,
+    pub world_transform: Transform,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RobotSummary {
+    pub name: String,
+    pub kind: String,
+    pub sensor_rig: String,
+    pub base_transform: Transform,
+    pub rig_base_transform: Transform,
+    pub effective_rig_base_transform: Transform,
+    pub body: RobotBodySummary,
+    #[serde(default)]
+    pub mounted_sensors: Vec<MountedSensorSummary>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobRunReport {
+    pub index: usize,
+    pub name: String,
+    pub kind: String,
+    pub status: String,
+    pub output_dir: PathBuf,
+    pub report_path: PathBuf,
+    #[serde(default)]
+    pub artifacts: Vec<ArtifactSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectRunReport {
+    pub project_name: String,
+    pub backend: String,
+    pub run_id: String,
+    pub output_root: PathBuf,
+    pub status: ReportStatus,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub robots: Vec<RobotSummary>,
+    #[serde(default)]
+    pub jobs: Vec<JobRunReport>,
+}
+
+impl ProjectRunReport {
+    pub fn to_json_pretty(&self) -> Result<String, ReportError> {
+        Ok(serde_json::to_string_pretty(self)?)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MaterializationReport {
+    pub source_project: PathBuf,
+    pub source_scenario: ScenarioSummary,
+    pub robot: String,
+    pub rig: String,
+    pub output_scenario_path: PathBuf,
+    pub overwrite: bool,
+    pub dry_run: bool,
+    #[serde(default)]
+    pub sensors: Vec<MountedSensorSummary>,
+    #[serde(default)]
+    pub messages: Vec<String>,
+}
+
+impl MaterializationReport {
+    pub fn to_json_pretty(&self) -> Result<String, ReportError> {
+        Ok(serde_json::to_string_pretty(self)?)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RunReport {
     pub command: String,
     pub status: ReportStatus,
@@ -72,6 +157,10 @@ pub struct RunReport {
     pub scenario: Option<ScenarioSummary>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dataset: Option<DatasetSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub robot: Option<RobotSummary>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub robots: Vec<RobotSummary>,
     #[serde(default)]
     pub artifacts: Vec<ArtifactSummary>,
     #[serde(default)]
@@ -87,6 +176,8 @@ impl RunReport {
             status,
             scenario: None,
             dataset: None,
+            robot: None,
+            robots: Vec::new(),
             artifacts: Vec::new(),
             messages: Vec::new(),
             warnings: Vec::new(),
@@ -100,6 +191,18 @@ impl RunReport {
 
     pub fn with_dataset(mut self, dataset: DatasetSummary) -> Self {
         self.dataset = Some(dataset);
+        self
+    }
+
+    pub fn with_robot(mut self, robot: RobotSummary) -> Self {
+        self.robot = Some(robot.clone());
+        self.robots.push(robot);
+        self
+    }
+
+    pub fn with_robots(mut self, robots: Vec<RobotSummary>) -> Self {
+        self.robot = robots.first().cloned();
+        self.robots = robots;
         self
     }
 
@@ -136,6 +239,16 @@ impl RunReport {
             text.push_str(&format!("frames: {}\n", dataset.frame_count));
             if let Some(manifest) = &dataset.manifest_path {
                 text.push_str(&format!("manifest: {}\n", manifest.display()));
+            }
+        }
+        for robot in &self.robots {
+            text.push_str(&format!("robot: {}\n", robot.name));
+            text.push_str(&format!("sensor_rig: {}\n", robot.sensor_rig));
+            for sensor in &robot.mounted_sensors {
+                text.push_str(&format!(
+                    "mounted_sensor: {} {}\n",
+                    sensor.name, sensor.sensor_type
+                ));
             }
         }
         for artifact in &self.artifacts {
@@ -204,6 +317,15 @@ where
         push_field(&mut report, "project", value_str(&value, "project_name"));
         push_field(&mut report, "scenario", value_str(&value, "scenario_name"));
         push_field(&mut report, "backend", value_str(&value, "backend_label"));
+        if let Some(robots) = value.get("robots").and_then(Value::as_array) {
+            for robot in robots {
+                push_field(&mut report, "robot", value_str(robot, "name"));
+                push_field(&mut report, "sensor rig", value_str(robot, "sensor_rig"));
+            }
+        } else if let Some(robot) = value.get("robot") {
+            push_field(&mut report, "robot", value_str(robot, "name"));
+            push_field(&mut report, "sensor rig", value_str(robot, "sensor_rig"));
+        }
         if let Some(frame_count) = value_u64(&value, "frame_count") {
             report.push_str(&format!("- frames: {frame_count}\n"));
         }

@@ -10,6 +10,7 @@ description = "Project and session configuration for rocm-oxide-robotics-lab."
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+sim-core.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

@@ -1,0 +1,99 @@
+{
+  "name": "robot_sensor_project",
+  "description": "Robot placeholder project with a sensor rig mounted on a rover base.",
+  "sim_workspace": "../../../ROCm-Oxide-Sim",
+  "output_root": "../../target/lab_runs",
+  "default_robot": "demo_rover",
+  "materialization": {
+    "default_output": "../../target/materialized_scenario.json"
+  },
+  "scenarios": [
+    {
+      "kind": "built_in",
+      "alias": "basic_sensor_rig"
+    }
+  ],
+  "robots": [
+    {
+      "name": "demo_rover",
+      "kind": "mobile_base",
+      "base_transform": {
+        "translation": {
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "roll": 0.0,
+          "pitch": 0.0,
+          "yaw": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "body": {
+        "primitive": {
+          "kind": "box",
+          "half_extents": {
+            "x": 0.7,
+            "y": 0.25,
+            "z": 0.45
+          }
+        },
+        "object_id": 91,
+        "material": "matte_gray"
+      },
+      "sensor_rig": "front_rig"
+    }
+  ],
+  "jobs": [
+    {
+      "kind": "render_one",
+      "name": "robot_render_one",
+      "scenario": {
+        "kind": "built_in",
+        "alias": "basic_sensor_rig"
+      },
+      "out": "target/robot_render",
+      "overwrite": false
+    },
+    {
+      "kind": "dataset",
+      "name": "robot_dataset",
+      "scenario": {
+        "kind": "built_in",
+        "alias": "basic_sensor_rig"
+      },
+      "frames": 4,
+      "out": "target/robot_dataset",
+      "overwrite": false
+    },
+    {
+      "kind": "validate",
+      "name": "robot_validate",
+      "dataset_job": "robot_dataset"
+    }
+  ],
+  "output": {
+    "root": "../../target/lab_runs",
+    "overwrite": false
+  },
+  "runtime": {
+    "backend": "cpu-preview",
+    "cpu_preview_options": {
+      "deterministic": true
+    },
+    "rocm_options": {
+      "require_device": true
+    },
+    "deterministic_seed": 20260609
+  },
+  "preview": {
+    "default_scenario": "basic_sensor_rig",
+    "default_mode": "rgb",
+    "backend": "rocm"
+  }
+}
